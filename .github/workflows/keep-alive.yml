@@ -1,0 +1,20 @@
+name: Keep Streamlit & Supabase Awake
+
+on:
+  schedule:
+    # Jalan otomatis setiap 3 hari sekali pada pukul 08:00 WIB (01:00 UTC)
+    - cron: '0 1 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Streamlit App
+        run: curl -s -o /dev/null -w "%{http_code}" https://cardioscreen-ai-wescqehkmgcmvamrqqyfas.streamlit.app/
+
+      - name: Ping Supabase REST API
+        run: |
+          curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            "https://nlckocvbnulekoajefhr.supabase.co/rest/v1/riwayat_skrining?select=id&limit=1"
