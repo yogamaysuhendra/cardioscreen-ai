@@ -2,8 +2,8 @@ name: Keep Streamlit & Supabase Awake
 
 on:
   schedule:
-    # Jalan otomatis setiap hari pukul 02.00 WIB (19:00 UTC) dan 16.00 WIB (09:00 UTC)
-    - cron: '0 19,9 * * *'
+    # Jalan otomatis setiap hari pukul 21.00 WIB (14:00 UTC) dan 03.00 WIB (20:00 UTC)
+    - cron: '0 14,20 * * *'
   workflow_dispatch:
 
 jobs:
