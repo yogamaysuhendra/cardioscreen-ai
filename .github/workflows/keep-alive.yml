@@ -2,19 +2,34 @@ name: Keep Streamlit & Supabase Awake
 
 on:
   schedule:
-    # Jalan otomatis setiap 3 hari sekali pada pukul 08:00 WIB (01:00 UTC)
-    - cron: '0 1 */3 * *'
+    # Jalan otomatis setiap hari pukul 02.00 WIB (19:00 UTC) dan 16.00 WIB (09:00 UTC)
+    - cron: '0 19,9 * * *'
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Streamlit App
-        run: curl -s -o /dev/null -w "%{http_code}" https://cardioscreen-ai-wescqehkmgcmvamrqqyfas.streamlit.app/
+      - name: Ping Streamlit App via Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+          python -c "
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://cardioscreen-ai-wescqehkmgcmvamrqqyfas.streamlit.app/', timeout=60000)
+              page.wait_for_timeout(12000)
+              if page.get_by_text('Yes, get this app back up!').is_visible():
+                  page.get_by_text('Yes, get this app back up!').click()
+                  page.wait_for_timeout(20000)
+              browser.close()
+          "
 
       - name: Ping Supabase REST API
         run: |
-          curl -s -o /dev/null -w "%{http_code}" \
+          curl -s -o /dev/null -w "Supabase HTTP Status: %{http_code}\n" \
             -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}" \
             "https://nlckocvbnulekoajefhr.supabase.co/rest/v1/riwayat_skrining?select=id&limit=1"
