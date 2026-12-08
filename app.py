@@ -3,6 +3,8 @@ import pandas as pd
 import numpy as np
 import joblib
 import io
+import os
+import base64
 from datetime import datetime, timedelta
 from fpdf import FPDF, XPos, YPos
 from supabase import create_client, Client
@@ -101,23 +103,29 @@ def generate_pdf_bytes(hasil):
     pdf.add_page()
     pdf.set_auto_page_break(auto=True, margin=15)
 
-    # Header Kop Puskesmas
-    pdf.set_font("Helvetica", "B", 14)
-    pdf.set_text_color(67, 56, 202)
-    pdf.cell(0, 8, "UPT PUSKESMAS BANDUNG - KABUPATEN SERANG", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+    # Header Kop Puskesmas (Tema Hijau Puskesmas #0E5A36)
+    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "logo_puskesmas.jpeg")
+    if os.path.exists(logo_path):
+        pdf.image(logo_path, x=12, y=10, w=17)
+
+    pdf.set_xy(32, 11)
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_text_color(14, 90, 54)
+    pdf.cell(0, 7, "UPT PUSKESMAS BANDUNG - KABUPATEN SERANG", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="L")
     
-    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_x(32)
+    pdf.set_font("Helvetica", "B", 10)
     pdf.set_text_color(15, 23, 42)
-    pdf.cell(0, 6, "LAPORAN HASIL SKRINING AWAL RISIKO PENYAKIT JANTUNG (CARDIOSCREEN AI)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+    pdf.cell(0, 6, "LAPORAN HASIL SKRINING AWAL RISIKO PENYAKIT JANTUNG (CARDIOSCREEN AI)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="L")
     
-    pdf.set_draw_color(99, 102, 241)
+    pdf.set_draw_color(14, 90, 54)
     pdf.set_line_width(0.6)
-    pdf.line(10, 28, 200, 28)
-    pdf.ln(8)
+    pdf.line(10, 29, 200, 29)
+    pdf.set_y(34)
 
     # Identitas Pasien
     pdf.set_font("Helvetica", "B", 10)
-    pdf.set_fill_color(238, 242, 255)
+    pdf.set_fill_color(236, 253, 245)
     pdf.cell(0, 8, "  A. IDENTITAS PASIEN", new_x=XPos.LMARGIN, new_y=YPos.NEXT, fill=True)
     pdf.ln(2)
 
@@ -137,6 +145,7 @@ def generate_pdf_bytes(hasil):
 
     # Parameter Klinis
     pdf.set_font("Helvetica", "B", 10)
+    pdf.set_fill_color(236, 253, 245)
     pdf.cell(0, 8, "  B. PARAMETER INDIKATOR KLINIS", new_x=XPos.LMARGIN, new_y=YPos.NEXT, fill=True)
     pdf.ln(2)
 
@@ -150,6 +159,7 @@ def generate_pdf_bytes(hasil):
 
     # Hasil Analisis AI
     pdf.set_font("Helvetica", "B", 10)
+    pdf.set_fill_color(236, 253, 245)
     pdf.cell(0, 8, "  C. HASIL KLASIFIKASI ALGORITMA RANDOM FOREST", new_x=XPos.LMARGIN, new_y=YPos.NEXT, fill=True)
     pdf.ln(3)
 
@@ -174,10 +184,10 @@ def generate_pdf_bytes(hasil):
     for cls_name, prob_val in hasil['probabilities'].items():
         pdf.cell(0, 6, f"- {cls_name}: {prob_val*100:.2f}%", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
-    # Panduan Penjelasan ke Pasien / Lansia (Sesuai Menu Hasil Klasifikasi)
+    # Panduan Penjelasan ke Pasien / Lansia
     pdf.ln(4)
     pdf.set_font("Helvetica", "B", 10)
-    pdf.set_fill_color(238, 242, 255)
+    pdf.set_fill_color(236, 253, 245)
     pdf.cell(0, 8, "  D. PANDUAN PENJELASAN KE PASIEN / LANSIA", new_x=XPos.LMARGIN, new_y=YPos.NEXT, fill=True)
     pdf.ln(3)
 
@@ -234,7 +244,6 @@ def generate_pdf_bytes(hasil):
 # SVG ICONS & LUMINOUS CARDIO-TECH BRAND ASSETS (FLUSH-LEFT)
 # ==============================================================================
 def get_puskesmas_logo_html(size=56):
-    import base64
     logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "logo_puskesmas.jpeg")
     if os.path.exists(logo_path):
         try:
@@ -258,7 +267,7 @@ def get_puskesmas_logo_html(size=56):
 
 BRAND_LOGO_SVG = get_puskesmas_logo_html(56)
 
-ECG_DIVIDER_SVG = '<svg width="100%" height="26" viewBox="0 0 400 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 13H152L166 5L180 21L195 2L210 24L224 13H400" stroke="url(#ecg_cardio_grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ecg_cardio_grad" x1="0" y1="13" x2="400" y2="13" gradientUnits="userSpaceOnUse"><stop stop-color="#CBD5E1" stop-opacity="0.15"/><stop offset="0.38" stop-color="#4F46E5"/><stop offset="0.52" stop-color="#F43F5E"/><stop offset="0.66" stop-color="#0EA5E9"/><stop offset="1" stop-color="#CBD5E1" stop-opacity="0.15"/></linearGradient></defs></svg>'
+ECG_DIVIDER_SVG = '<svg width="100%" height="26" viewBox="0 0 400 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 13H152L166 5L180 21L195 2L210 24L224 13H400" stroke="url(#ecg_cardio_grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ecg_cardio_grad" x1="0" y1="13" x2="400" y2="13" gradientUnits="userSpaceOnUse"><stop stop-color="#CBD5E1" stop-opacity="0.15"/><stop offset="0.38" stop-color="#0E5A36"/><stop offset="0.52" stop-color="#F43F5E"/><stop offset="0.66" stop-color="#10B981"/><stop offset="1" stop-color="#CBD5E1" stop-opacity="0.15"/></linearGradient></defs></svg>'
 
 ICON_USERS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
 ICON_ALERT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
@@ -306,19 +315,19 @@ html, body, [class*="css"] {
 button[kind="header"],
 [data-testid="collapsedControl"] button {
     background-color: #FFFFFF !important;
-    color: #1E1B4B !important;
-    border: 1.5px solid #A5B4FC !important;
+    color: #0E5A36 !important;
+    border: 1.5px solid #A7F3D0 !important;
     border-radius: 12px !important;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22) !important;
+    box-shadow: 0 4px 12px rgba(14, 90, 54, 0.22) !important;
     opacity: 1 !important;
 }
 
 [data-testid="stSidebarCollapsedControl"] svg,
 button[kind="header"] svg,
 [data-testid="collapsedControl"] svg {
-    fill: #1E1B4B !important;
-    color: #1E1B4B !important;
-    stroke: #1E1B4B !important;
+    fill: #0E5A36 !important;
+    color: #0E5A36 !important;
+    stroke: #0E5A36 !important;
 }
 
 /* PAKSA SEMUA JUDUL, SUBHEADER & LABEL TETAP GELAP DI AREA UTAMA */
@@ -367,7 +376,7 @@ label, label p {
     padding-top: 1.2rem !important;
 }
 
-/* SINGLE-BORDER INPUTS WITH INDIGO-CORAL INTERACTIVE FOCUS RING & MOBILE HIGH CONTRAST */
+/* SINGLE-BORDER INPUTS & HIGH CONTRAST LIGHT LOCK */
 [data-baseweb="input"],
 [data-baseweb="base-input"] {
     background-color: #F8FAFC !important;
@@ -376,8 +385,7 @@ label, label p {
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"],
-div[data-testid="stNumberInput"] div[data-baseweb="input"],
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+div[data-testid="stNumberInput"] div[data-baseweb="input"] {
     background-color: #F8FAFC !important;
     border: 1.5px solid #CBD5E1 !important;
     border-radius: 13px !important;
@@ -386,19 +394,17 @@ div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"]:hover,
-div[data-testid="stNumberInput"] div[data-baseweb="input"]:hover,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {
-    border-color: #6366F1 !important;
+div[data-testid="stNumberInput"] div[data-baseweb="input"]:hover {
+    border-color: #0E5A36 !important;
     background-color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08) !important;
+    box-shadow: 0 4px 12px rgba(14, 90, 54, 0.08) !important;
 }
 
 div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within,
-div[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
-    border-color: #4F46E5 !important;
+div[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within {
+    border-color: #0E5A36 !important;
     background-color: #FFFFFF !important;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18) !important;
+    box-shadow: 0 0 0 4px rgba(14, 90, 54, 0.16) !important;
 }
 
 div[data-testid="stTextInput"] input,
@@ -406,7 +412,7 @@ div[data-testid="stNumberInput"] input {
     background-color: #F8FAFC !important;
     -webkit-text-fill-color: #0F172A !important;
     color: #0F172A !important;
-    caret-color: #4F46E5 !important;
+    caret-color: #0E5A36 !important;
     border: none !important;
     box-shadow: none !important;
     font-weight: 600 !important;
@@ -425,22 +431,80 @@ div[data-testid="stTextInput"] button svg {
     color: #475569 !important;
 }
 
-div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
-div[data-testid="stSelectbox"] div[data-baseweb="select"] div {
+/* FIX TOTAL DROPDOWN SELECTBOX (JENIS KELAMIN, STATUS MEROKOK & FILTER) */
+div[data-testid="stSelectbox"] div[data-baseweb="select"],
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
+div[data-testid="stSelectbox"] div[role="combobox"] {
+    background-color: #F8FAFC !important;
+    background: #F8FAFC !important;
     color: #0F172A !important;
     -webkit-text-fill-color: #0F172A !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 13px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {
+    border-color: #0E5A36 !important;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(14, 90, 54, 0.10) !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+    border-color: #0E5A36 !important;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 0 0 4px rgba(14, 90, 54, 0.16) !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] div,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] input {
+    color: #0F172A !important;
+    -webkit-text-fill-color: #0F172A !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
+    fill: #0E5A36 !important;
+    color: #0E5A36 !important;
+}
+
+div[data-baseweb="popover"],
+div[data-baseweb="popover"] > div,
+ul[role="listbox"] {
+    background-color: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
+    color: #0F172A !important;
+}
+
+ul[role="listbox"] li[role="option"] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    -webkit-text-fill-color: #0F172A !important;
+}
+
+ul[role="listbox"] li[role="option"]:hover,
+ul[role="listbox"] li[role="option"][aria-selected="true"] {
+    background-color: #ECFDF5 !important;
+    color: #0E5A36 !important;
+    -webkit-text-fill-color: #0E5A36 !important;
 }
 
 div[data-testid="stNumberInput"] button {
     background-color: transparent !important;
     border: none !important;
-    color: #4338CA !important;
+    color: #0E5A36 !important;
     font-weight: 700 !important;
     transition: all 0.15s ease !important;
 }
 div[data-testid="stNumberInput"] button:hover {
-    background-color: #EEF2FF !important;
-    color: #3730A3 !important;
+    background-color: #ECFDF5 !important;
+    color: #0B462A !important;
 }
 div[data-testid="stNumberInput"] button:active {
     transform: scale(0.92) !important;
@@ -516,8 +580,8 @@ div[data-testid="stNumberInput"] button:active {
 }
 .ref-chip:hover {
     transform: translateY(-3px);
-    border-color: #6366F1;
-    box-shadow: 0 12px 24px -4px rgba(79, 70, 229, 0.18);
+    border-color: #0E5A36;
+    box-shadow: 0 12px 24px -4px rgba(14, 90, 54, 0.18);
 }
 
 /* Section Header Strip inside Form Cards */
@@ -552,12 +616,12 @@ div[data-testid="stNumberInput"] button:active {
 
 /* Patient Header Card */
 .care-card {
-    background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
-    border: 1.5px solid #C7D2FE;
-    border-left: 6px solid #4F46E5;
+    background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
+    border: 1.5px solid #A7F3D0;
+    border-left: 6px solid #0E5A36;
     border-radius: 18px;
     padding: 22px 26px;
-    box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.12);
+    box-shadow: 0 12px 28px -6px rgba(14, 90, 54, 0.12);
     margin-bottom: 20px;
 }
 
@@ -581,8 +645,8 @@ div[data-testid="stNumberInput"] button:active {
     transform: translateY(-5px);
     box-shadow: 
         0 12px 20px -4px rgba(244, 63, 94, 0.14),
-        0 22px 38px -6px rgba(79, 70, 229, 0.18);
-    border-color: #818CF8;
+        0 22px 38px -6px rgba(14, 90, 54, 0.18);
+    border-color: #2E7D32;
 }
 
 .icon-box-grad {
@@ -1030,7 +1094,7 @@ def show_hasil_page():
 
     patient_card_html = (
         f'<div class="care-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">'
-        f'<div><span style="color:#64748B; font-size:0.75rem; font-weight:800; letter-spacing:0.5px;">NO. REKAM MEDIS</span><br><strong style="color:#4F46E5; font-size:1.2rem;">{hasil["no_rm"]}</strong></div>'
+        f'<div><span style="color:#64748B; font-size:0.75rem; font-weight:800; letter-spacing:0.5px;">NO. REKAM MEDIS</span><br><strong style="color:#0E5A36; font-size:1.2rem;">{hasil["no_rm"]}</strong></div>'
         f'<div><span style="color:#64748B; font-size:0.75rem; font-weight:800; letter-spacing:0.5px;">NAMA PASIEN</span><br><strong style="color:#0F172A; font-size:1.2rem;">{hasil["nama_pasien"]}</strong></div>'
         f'<div style="text-align: right;"><span style="color:#64748B; font-size:0.75rem; font-weight:800; letter-spacing:0.5px;">WAKTU SKRINING</span><br><span style="color:#1E293B; font-size:0.95rem; font-weight:700;">{hasil["waktu"]}</span></div>'
         f'</div>'
@@ -1104,7 +1168,7 @@ def show_hasil_page():
                 data=df_fi_sorted,
                 x='Variabel',
                 y='Tingkat Kepentingan',
-                color="#4F46E5",
+                color="#0E5A36",
                 use_container_width=True
             )
         with col_table:
@@ -1216,9 +1280,6 @@ def show_riwayat_page():
                 st.rerun()
 
 # ==============================================================================
-# MAIN ROUTING & MODERN SIDEBAR NAVIGATION
-# ==============================================================================
-# ==============================================================================
 # 6. HALAMAN MANUAL BOOK (PANDUAN PENGGUNAAN SISTEM)
 # ==============================================================================
 def show_manual_book_page():
@@ -1297,7 +1358,9 @@ Apabila aplikasi tidak diakses dalam waktu lama (misalnya setelah masa libur) da
 """
             st.markdown(interpretasi_md)
 
-
+# ==============================================================================
+# MAIN ROUTING & MODERN SIDEBAR NAVIGATION
+# ==============================================================================
 def main():
     if not st.session_state['logged_in']:
         show_login_page()
@@ -1336,10 +1399,13 @@ def main():
         
         st.sidebar.divider()
         petugas_box_html = (
-            f'<div style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;">'
-            f'<div style="font-size: 0.68rem; color: rgba(255, 255, 255, 0.85); font-weight: 700; letter-spacing: 0.5px;">PETUGAS AKTIF (Puskesmas Bandung)</div>'
-            f'<div style="font-size: 0.95rem; color: #FFFFFF; font-weight: 800; margin-top: 3px;">{st.session_state["username"]}</div>'
-            f'</div>'
+            '<div style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; width: 100%; box-sizing: border-box;">'
+            '<div style="display: flex; align-items: center; gap: 6px; font-size: 0.68rem; color: #A7F3D0; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">'
+            '<span style="width: 7px; height: 7px; background-color: #34D399; border-radius: 50%; display: inline-block; flex-shrink: 0;"></span>'
+            'PETUGAS AKTIF'
+            '</div>'
+            '<div style="font-size: 0.95rem; color: #FFFFFF; font-weight: 800; margin-top: 4px;">UPT Puskesmas Bandung</div>'
+            '</div>'
         )
         st.sidebar.markdown(petugas_box_html, unsafe_allow_html=True)
 
