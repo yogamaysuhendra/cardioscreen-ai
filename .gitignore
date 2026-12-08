@@ -1,3 +1,4 @@
 dataset/
 .streamlit/secrets.toml
 __pycache__/
+.venv/
